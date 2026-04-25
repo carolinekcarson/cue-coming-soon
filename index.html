@@ -437,6 +437,12 @@ footer {
 </div>
 
 <script>
+// To find your entry ID: open your Google Form, click the 3-dot menu -> Get pre-filled link,
+// fill in a test email, copy the link — the entry.XXXXXXXXX number is your field ID.
+// Replace GFORM_ENTRY below with your actual entry ID.
+const GFORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSfVEDD6FBOD2XWfD2J78tiKpNGUTWfkkGcIvZj-zFNWYWyJYA/formResponse';
+const GFORM_ENTRY  = 'entry.1009421895';
+
 function handleSubmit() {
   const input = document.getElementById('email-input');
   const email = input.value.trim();
@@ -446,10 +452,32 @@ function handleSubmit() {
     setTimeout(() => input.style.borderColor = '', 1500);
     return;
   }
+
+  // Submit silently via hidden iframe so user stays on the page
+  const iframe = document.createElement('iframe');
+  iframe.name = 'hidden-gform';
+  iframe.style.display = 'none';
+  document.body.appendChild(iframe);
+
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = GFORM_ACTION;
+  form.target = 'hidden-gform';
+
+  const field = document.createElement('input');
+  field.type  = 'hidden';
+  field.name  = GFORM_ENTRY;
+  field.value = email;
+  form.appendChild(field);
+
+  document.body.appendChild(form);
+  form.submit();
+
+  // Show confirmation immediately
   document.getElementById('form-row').style.display = 'none';
   document.getElementById('success-msg').classList.add('show');
-  console.log('Email captured:', email);
 }
+
 document.getElementById('email-input').addEventListener('keydown', e => {
   if (e.key === 'Enter') handleSubmit();
 });
